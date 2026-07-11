@@ -30,5 +30,6 @@ export const useAuthStore = defineStore("auth", {
     checkLoggedIn() {
       this.isAuthenticated = !!localStorage.getItem("token");
     }
-  }
+  },
+  persist: true
 });

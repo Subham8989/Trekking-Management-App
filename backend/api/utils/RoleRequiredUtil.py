@@ -1,7 +1,7 @@
 import functools
 from flask_jwt_extended import jwt_required, get_jwt
 
-from .UserRole import UserRole
+from .UserRoleUtil import UserRole
 
 def role_required(role: UserRole):
   def decorator(func):

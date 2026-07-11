@@ -69,6 +69,24 @@
               Dashboard
             </RouterLink>
           </li>
+          <li class="nav-item" v-if="auth.role === 'admin'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'staff-registration' }"
+            >
+              Staff Registration
+            </RouterLink>
+          </li>
+          <li class="nav-item" v-if="auth.role === 'admin'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'trek-registration' }"
+            >
+              Trek Registration
+            </RouterLink>
+          </li>
         </ul>
 
         <div class="d-flex ms-auto mt-3 mt-lg-0" v-if="!auth.isAuthenticated">
@@ -96,6 +114,9 @@
               >
                 Logout
             </RouterLink>
+            <span class="navbar-text px-4">
+              {{ auth.username  }}
+            </span>
           </form>
         </div>
       </div>

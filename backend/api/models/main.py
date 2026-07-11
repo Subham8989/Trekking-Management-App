@@ -1,9 +1,9 @@
-from sqlalchemy import Enum
+from sqlalchemy import Enum, ForeignKey
 from datetime import datetime, UTC
 from uuid import uuid4
 
 from ..extensions import db
-from ..utils import UserRole
+from ..utils import UserRole, TrekStatus, TrekDifficulty, StaffStatus
 class User(db.Model):
   __tablename__ = "users"
 
@@ -13,5 +13,32 @@ class User(db.Model):
   password = db.Column(db.String(255), nullable=False)
   email = db.Column(db.String(100), nullable=False, unique=True)
   role = db.Column(Enum(UserRole), nullable=False, default=UserRole.USER)
+  staff = db.relationship("Staff", back_populates="user", uselist=False, cascade="all, delete-orphan")
   created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC))
   updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
+
+class Trek(db.Model):
+  __tablename__ = "treks"
+
+  id = db.Column(db.String, primary_key=True, default=lambda: str(uuid4()))
+  name = db.Column(db.String(50), nullable=False)
+  location = db.Column(db.String(70), nullable=False)
+  difficulty = db.Column(Enum(TrekDifficulty), nullable=False, default=TrekDifficulty.MODERATE)
+  duration = db.Column(db.Integer, nullable=False, default=0)
+  slots = db.Column(db.Integer, nullable=False, default=0)
+  status = db.Column(Enum(TrekStatus), nullable=False, default=TrekStatus.OPEN)
+  staff_id = db.Column(db.String, ForeignKey("staffs.id"), nullable=False)
+  staff = db.relationship("Staff", back_populates="treks")
+  created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC))
+  updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
+
+
+class Staff(db.Model):
+  __tablename__ = "staffs"
+
+  id = db.Column(db.String, db.ForeignKey("users.id"), primary_key=True)
+  user = db.relationship("User", back_populates="staff")
+  contact = db.Column(db.Integer, unique=True, nullable=False)
+  experience = db.Column(db.Integer, default=0)
+  status = db.Column(Enum(StaffStatus), default=StaffStatus.ACTIVE, nullable=False)
+  treks = db.relationship("Trek", back_populates="staff")

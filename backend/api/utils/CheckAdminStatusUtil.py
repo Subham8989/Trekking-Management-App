@@ -1,6 +1,6 @@
 from ..extensions import db
 from ..models import User
-from ..utils import UserRole
+from . import UserRole
 from werkzeug.security import generate_password_hash
 def check_admin_status():
   admin = User.query.filter_by(username="admin").first()
