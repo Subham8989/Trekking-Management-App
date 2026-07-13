@@ -9,6 +9,8 @@ import AdminView from "@/views/AdminView.vue";
 import ErrorView from "@/errors/ErrorView.vue";
 import StaffRegistrationView from "@/views/StaffRegistrationView.vue";
 import TrekRegistrationView from "@/views/TrekRegistrationView.vue";
+import AllTreksView from "@/views/AllTreksView.vue";
+import AllStaffsView from "@/views/AllStaffsView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -68,6 +70,24 @@ const router = createRouter({
       path: "/trek-registration",
       name: "trek-registration",
       component: TrekRegistrationView,
+      meta: {
+        requiresAuth: true,
+        role: "admin",
+      },
+    },
+    {
+      path: "/all-treks",
+      name: "all-treks",
+      component: AllTreksView,
+      meta: {
+        requiresAuth: true,
+        role: "admin",
+      },
+    },
+        {
+      path: "/all-staffs",
+      name: "all-staffs",
+      component: AllStaffsView,
       meta: {
         requiresAuth: true,
         role: "admin",

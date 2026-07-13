@@ -32,7 +32,7 @@
 
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav ms-4">
-          <li class="nav-item">
+          <li class="nav-item" v-if="!auth.isAuthenticated">
             <RouterLink
               class="nav-link"
               active-class="active-link"
@@ -85,6 +85,24 @@
               :to="{ name: 'trek-registration' }"
             >
               Trek Registration
+            </RouterLink>
+          </li>
+          <li class="nav-item" v-if="auth.role === 'admin'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'all-treks' }"
+            >
+              Treks
+            </RouterLink>
+          </li>
+          <li class="nav-item" v-if="auth.role === 'admin'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'all-staffs' }"
+            >
+              Staffs
             </RouterLink>
           </li>
         </ul>

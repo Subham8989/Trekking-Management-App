@@ -2,7 +2,7 @@ from flask_restful import Resource
 from flask import request
 from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash, check_password_hash
-from ..utils import UserRole
+from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus
 from ..models import User, Staff, Trek
 from ..extensions import db
 
@@ -96,9 +96,80 @@ class CreateTrek(Resource):
     staff = User.query.filter_by(username=staff_username).first()
     staff_id = staff.id
 
-    new_trek = Trek(name=name, location=location, difficulty=difficulty, duration=duration, slots=slots, status=status, staff_id=staff_id)
+    new_trek = Trek(name=name, location=location, difficulty=TrekDifficulty(difficulty), duration=duration, slots=slots, status=TrekStatus(status), staff_id=staff_id)
     db.session.add(new_trek)
     db.session.commit()
 
-    return { "message": "New trek created!" , "flag": "success" }
+    return { "message": "New trek created!" , "flag": "success" }, 200
     
+class GetTreks(Resource):
+  def get(self):
+    treks = Trek.query.all()
+    res = []
+    for trek in treks:
+      res.append({
+        "id": trek.id,
+        "name": trek.name,
+        "location": trek.location,
+        "difficulty": trek.difficulty.value,
+        "duration": trek.duration,
+        "slots": trek.slots,
+        "status": trek.status.value,
+        "staff_name": User.query.filter_by(id=trek.staff_id).first().name
+      })
+
+    return res, 200
+  
+class DeleteTreks(Resource):
+  def delete(self, id):
+    try:
+      trek = Trek.query.get(id)
+      if not trek:
+        return { "message": "Trek not found!" }, 404
+      db.session.delete(trek)
+      db.session.commit()
+      return { "message": "Deleted Successfully" }, 200
+    except Exception as e:
+      db.session.rollback()
+      return { "message": f"Error Occured: {e}" }, 500
+
+
+class GetStaffCredentials(Resource):
+  def get(self):
+    staffs = User.query.filter_by(role=UserRole.STAFF).all()
+    res = []
+    for staff in staffs:
+      res.append({
+        "id": staff.id,
+        "name": staff.name,
+        "username": staff.username,
+        "email": staff.email,
+        "contact": Staff.query.get(staff.id).contact,
+        "experience": Staff.query.get(staff.id).experience,
+        "status": Staff.query.get(staff.id).status.value,
+        "treks": len(Staff.query.get(staff.id).treks)
+      })
+
+    return res, 200
+  
+class MakeStaffBlacklisted(Resource):
+  def post(self):
+    data = request.get_json()
+    staff_id = data.get("id")
+    staff = Staff.query.get(staff_id)
+    if staff.status == StaffStatus.ACTIVE:
+      staff.status = StaffStatus.BLOCKED
+
+    db.session.commit()
+    return { "message": "Staff Blacklisted" }, 200
+
+class MakeStaffWhitelisted(Resource):
+  def post(self):
+    data = request.get_json()
+    staff_id = data.get("id")
+    staff = Staff.query.get(staff_id)
+    if staff.status == StaffStatus.BLOCKED:
+      staff.status = StaffStatus.ACTIVE
+
+    db.session.commit()
+    return { "message": "Staff Blacklisted" }, 200
