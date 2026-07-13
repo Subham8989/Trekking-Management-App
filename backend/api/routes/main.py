@@ -2,8 +2,8 @@ from flask_restful import Resource
 from flask import request
 from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash, check_password_hash
-from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus
-from ..models import User, Staff, Trek
+from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus, UserStatus
+from ..models import User, Staff, Trek, UserStatusModel, Booking
 from ..extensions import db
 
 class Register(Resource):
@@ -25,6 +25,9 @@ class Register(Resource):
 
     new_user = User(name=name, username=username, email=email, password=hashed_password, role=UserRole.USER)
     db.session.add(new_user)
+    db.session.flush()
+    new_user_status = UserStatusModel(id=new_user.id)
+    db.session.add(new_user_status)
     db.session.commit()
     token = create_access_token(identity=new_user.username, additional_claims={ "role": UserRole.USER.value })
     return { "message": "Registration Successful!", "flag": "success", "token": token, "username": new_user.username }, 201
@@ -133,7 +136,6 @@ class DeleteTreks(Resource):
       db.session.rollback()
       return { "message": f"Error Occured: {e}" }, 500
 
-
 class GetStaffCredentials(Resource):
   def get(self):
     staffs = User.query.filter_by(role=UserRole.STAFF).all()
@@ -173,3 +175,68 @@ class MakeStaffWhitelisted(Resource):
 
     db.session.commit()
     return { "message": "Staff Blacklisted" }, 200
+  
+
+class GetUserCredentials(Resource):
+  def get(self):
+    users = User.query.filter_by(role=UserRole.USER).all()
+    res = []
+    for user in users:
+      res.append({ "id": user.id, "name": user.name, "username": user.username, "email": user.email, "status": user.userstatus.status.value, "treks": len(user.bookings) })
+
+    return res, 200
+
+class MakeUserBlacklisted(Resource):
+  def post(self):
+    data = request.get_json()
+    user_id = data.get("id")
+    user = UserStatusModel.query.get(user_id)
+    if user.status == UserStatus.ACTIVE:
+      user.status = UserStatus.BLOCKED
+
+    db.session.commit()
+    return { "message": "User Blacklisted" }, 200
+
+class MakeUserWhitelisted(Resource):
+  def post(self):
+    data = request.get_json()
+    user_id = data.get("id")
+    user = UserStatusModel.query.get(user_id)
+    if user.status == UserStatus.BLOCKED:
+      user.status = UserStatus.ACTIVE
+
+    db.session.commit()
+    return { "message": "User Whitelisted" }, 200
+  
+class BookTrek(Resource):
+  def post(self):
+    data = request.get_json()
+    username = data.get("username")
+    trek_id = data.get("trek_id")
+
+    user = User.query.filter_by(username=username).first()
+    trek = Trek.query.get(trek_id)
+
+    if trek.slots <= 0:
+      return { "message": "No slots available" }, 400
+    
+    booking = Booking(user=user, trek=trek)
+    trek.slots -= 1
+
+    if trek.slots == 0:
+      trek.status = TrekStatus.CLOSED
+
+    db.session.add(booking)
+    db.session.commit()
+
+    return { "message": "Trek booked successfully!" }, 201
+  
+class GetTreksByUsername(Resource):
+  def get(self, username: str):
+    user = User.query.filter_by(username=username).first()
+    bookings = Booking.query.filter_by(user_id=user.id).all()
+    res = []
+    for booking in bookings:
+      res.append(booking.trek_id)
+
+    return res, 200

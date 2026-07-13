@@ -11,6 +11,9 @@ import StaffRegistrationView from "@/views/StaffRegistrationView.vue";
 import TrekRegistrationView from "@/views/TrekRegistrationView.vue";
 import AllTreksView from "@/views/AllTreksView.vue";
 import AllStaffsView from "@/views/AllStaffsView.vue";
+import AllUsersView from "@/views/AllUsersView.vue";
+import TrekBookingView from "@/views/TrekBookingView.vue";
+import BookingConfirmationView from "@/views/BookingConfirmationView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -84,13 +87,40 @@ const router = createRouter({
         role: "admin",
       },
     },
-        {
+    {
       path: "/all-staffs",
       name: "all-staffs",
       component: AllStaffsView,
       meta: {
         requiresAuth: true,
         role: "admin",
+      },
+    },
+    {
+      path: "/all-users",
+      name: "all-users",
+      component: AllUsersView,
+      meta: {
+        requiresAuth: true,
+        role: "admin",
+      },
+    },
+    {
+      path: "/trek-booking",
+      name: "trek-booking",
+      component: TrekBookingView,
+      meta: {
+        requiresAuth: true,
+        role: "user",
+      },
+    },
+    {
+      path: "/booking-confirmation",
+      name: "booking-confirmation",
+      component: BookingConfirmationView,
+      meta: {
+        requiresAuth: true,
+        role: "user",
       },
     },
     {

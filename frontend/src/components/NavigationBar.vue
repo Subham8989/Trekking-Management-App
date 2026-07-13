@@ -105,6 +105,24 @@
               Staffs
             </RouterLink>
           </li>
+          <li class="nav-item" v-if="auth.role === 'admin'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'all-users' }"
+            >
+              Users
+            </RouterLink>
+          </li>
+          <li class="nav-item" v-if="auth.role === 'user'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'trek-booking' }"
+            >
+              Trek Booking
+            </RouterLink>
+          </li>
         </ul>
 
         <div class="d-flex ms-auto mt-3 mt-lg-0" v-if="!auth.isAuthenticated">
