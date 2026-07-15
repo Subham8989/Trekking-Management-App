@@ -4,7 +4,7 @@ from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash, check_password_hash
 from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus, UserStatus, BookingStatus
 from ..models import User, Staff, Trek, UserStatusModel, Booking
-from ..extensions import db
+from ..extensions import db, cache
 from sqlalchemy import func
 
 class Register(Resource):
@@ -369,6 +369,7 @@ class AdminEditTrek(Resource):
     }, 200
   
 class AdminDashboard(Resource):
+  @cache.cached(timeout=60)
   def get(self):
     total_users = User.query.count()
     total_staff = Staff.query.count()
