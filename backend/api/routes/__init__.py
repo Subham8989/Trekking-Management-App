@@ -1,4 +1,4 @@
-from .main import Register, Login, StaffRegistration, GetStaffs, CreateTrek, GetTreks, DeleteTreks, GetStaffCredentials, MakeStaffBlacklisted, MakeStaffWhitelisted, GetUserCredentials, MakeUserBlacklisted, MakeUserWhitelisted, BookTrek, GetTreksByUsername
+from .main import Register, Login, StaffRegistration, GetStaffs, CreateTrek, GetTreks, DeleteTreks, GetStaffCredentials, MakeStaffBlacklisted, MakeStaffWhitelisted, GetUserCredentials, MakeUserBlacklisted, MakeUserWhitelisted, BookTrek, GetTreksByUsername, GetBookingsByUsername, CancelBooking
 from ..extensions import api
 
 def register_resources():
@@ -17,3 +17,5 @@ def register_resources():
   api.add_resource(MakeUserWhitelisted, "/make-user-whitelisted")
   api.add_resource(BookTrek, "/book-trek")
   api.add_resource(GetTreksByUsername, "/get-treks-by-username/<string:username>")
+  api.add_resource(GetBookingsByUsername, "/get-bookings-by-username/<string:username>")
+  api.add_resource(CancelBooking, "/cancel-booking")

@@ -123,6 +123,15 @@
               Trek Booking
             </RouterLink>
           </li>
+          <li class="nav-item" v-if="auth.role === 'user'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'user-booking-history' }"
+            >
+              Booking History
+            </RouterLink>
+          </li>
         </ul>
 
         <div class="d-flex ms-auto mt-3 mt-lg-0" v-if="!auth.isAuthenticated">

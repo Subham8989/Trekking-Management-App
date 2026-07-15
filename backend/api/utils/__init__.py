@@ -5,3 +5,4 @@ from .TrekDifficultyUtil import TrekDifficulty
 from .TrekStatusUtil import TrekStatus
 from .StaffStatusUtil import StaffStatus
 from .UserStatusUtil import UserStatus
+from .BookingStatusUtil import BookingStatus

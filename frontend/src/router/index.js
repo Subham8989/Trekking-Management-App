@@ -14,6 +14,7 @@ import AllStaffsView from "@/views/AllStaffsView.vue";
 import AllUsersView from "@/views/AllUsersView.vue";
 import TrekBookingView from "@/views/TrekBookingView.vue";
 import BookingConfirmationView from "@/views/BookingConfirmationView.vue";
+import UserBookingHistoryView from "@/views/UserBookingHistoryView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -118,6 +119,15 @@ const router = createRouter({
       path: "/booking-confirmation",
       name: "booking-confirmation",
       component: BookingConfirmationView,
+      meta: {
+        requiresAuth: true,
+        role: "user",
+      },
+    },
+    {
+      path: "/user-booking-history",
+      name: "user-booking-history",
+      component: UserBookingHistoryView,
       meta: {
         requiresAuth: true,
         role: "user",

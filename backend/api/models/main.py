@@ -3,7 +3,7 @@ from datetime import datetime, UTC
 from uuid import uuid4
 
 from ..extensions import db
-from ..utils import UserRole, TrekStatus, TrekDifficulty, StaffStatus, UserStatus
+from ..utils import UserRole, TrekStatus, TrekDifficulty, StaffStatus, UserStatus, BookingStatus
 
 class Trek(db.Model):
   __tablename__ = "treks"
@@ -102,6 +102,7 @@ class Booking(db.Model):
   __tablename__ = "bookings"
 
   id = db.Column(db.String, primary_key=True, default=lambda: str(uuid4()))
+  status = db.Column(Enum(BookingStatus), default=BookingStatus.BOOKED, nullable=False)
   user_id = db.Column(db.String, db.ForeignKey("users.id"), nullable=False)
   trek_id = db.Column(db.String, db.ForeignKey("treks.id"), nullable=False)
   created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))

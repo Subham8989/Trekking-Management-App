@@ -2,7 +2,7 @@ from flask_restful import Resource
 from flask import request
 from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash, check_password_hash
-from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus, UserStatus
+from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus, UserStatus, BookingStatus
 from ..models import User, Staff, Trek, UserStatusModel, Booking
 from ..extensions import db
 
@@ -240,3 +240,34 @@ class GetTreksByUsername(Resource):
       res.append(booking.trek_id)
 
     return res, 200
+  
+class GetBookingsByUsername(Resource):
+  def get(self, username: str):
+    user = User.query.filter_by(username=username).first()
+    bookings = Booking.query.filter_by(user_id=user.id).all()
+    res = []
+    for booking in bookings:
+      trek = Trek.query.get(booking.trek_id)
+      res.append({
+        "booking_id": booking.id,
+        "trek_id": trek.id,
+        "name": trek.name,
+        "location": trek.location,
+        "difficulty": trek.difficulty.value,
+        "duration": trek.duration,
+        "staff_name": User.query.get(trek.staff_id).name,
+        "status": booking.status.value,
+      })
+
+    return res, 200
+
+class CancelBooking(Resource):
+  def post(self):
+    data = request.get_json()
+    booking_id = data.get("id")
+    booking = Booking.query.get(booking_id)
+    booking.status = BookingStatus.CANCELLED
+    booking.trek.slots += 1 
+    db.session.commit()
+
+    return { "message": "Booking successfully canceled!" }, 200
