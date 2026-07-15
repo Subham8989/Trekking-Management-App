@@ -19,6 +19,7 @@ import ManageTreksForStaffs from "@/views/ManageTreksForStaffs.vue";
 import EditTreksForStaffs from "@/views/EditTreksForStaffs.vue";
 import TrekUsersView from "@/views/TrekUsersView.vue";
 import EditTreksForAdmins from "@/views/EditTreksForAdmins.vue";
+import AdminDashboardView from "@/views/AdminDashboardView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -59,7 +60,7 @@ const router = createRouter({
     {
       path: "/admin-dashboard",
       name: "admin-dashboard",
-      component: AdminView,
+      component: AdminDashboardView,
       meta: {
         requiresAuth: true,
         role: "admin",

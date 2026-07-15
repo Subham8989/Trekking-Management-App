@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from ..utils import UserRole, TrekDifficulty, TrekStatus, StaffStatus, UserStatus, BookingStatus
 from ..models import User, Staff, Trek, UserStatusModel, Booking
 from ..extensions import db
+from sqlalchemy import func
 
 class Register(Resource):
   def post(self):
@@ -366,3 +367,186 @@ class AdminEditTrek(Resource):
     return {
         "message": "Trek updated successfully"
     }, 200
+  
+class AdminDashboard(Resource):
+  def get(self):
+    total_users = User.query.count()
+    total_staff = Staff.query.count()
+    total_treks = Trek.query.count()
+    total_bookings = Booking.query.count()
+    open_treks = Trek.query.filter(
+      Trek.status == TrekStatus.OPEN
+    ).count()
+    closed_treks = Trek.query.filter(
+      Trek.status == TrekStatus.CLOSED
+    ).count()
+    difficulty_data = (
+    db.session.query(
+      Trek.difficulty,
+      func.count(Trek.id)
+    )
+      .group_by(Trek.difficulty)
+      .all()
+    )
+    difficulty = {
+      "easy": 0,
+      "moderate": 0,
+      "hard": 0
+    }
+
+    for diff, count in difficulty_data:
+      difficulty[diff.value] = count    
+
+    booking_status_data = (
+      db.session.query(
+        Booking.status,
+        func.count(Booking.id)
+      )
+      .group_by(Booking.status)
+      .all()
+    )
+    booking_status = {
+      "booked":0,
+      "completed":0,
+      "cancelled":0
+    }
+
+    for status, count in booking_status_data:
+      booking_status[status.value] = count
+
+    trek_status = {
+      "open": open_treks,
+      "closed": closed_treks
+    }
+
+    monthly = (
+      db.session.query(
+        func.strftime("%m", Booking.created_at),
+        func.count(Booking.id)
+      )
+      .group_by(func.strftime("%m", Booking.created_at))
+      .all()
+    )
+    months = {
+      "01":"Jan",
+      "02":"Feb",
+      "03":"Mar",
+      "04":"Apr",
+      "05":"May",
+      "06":"Jun",
+      "07":"Jul",
+      "08":"Aug",
+      "09":"Sep",
+      "10":"Oct",
+      "11":"Nov",
+      "12":"Dec"
+    }
+
+    monthly_bookings = []
+
+    for month, count in monthly:
+      monthly_bookings.append({
+        "month": months[month],
+        "count": count
+      })
+
+    workload = (
+      db.session.query(
+        User.name,
+        func.count(Trek.id)
+      )
+      .join(Staff, Staff.id == User.id)
+      .outerjoin(Trek, Trek.staff_id == Staff.id)
+      .group_by(User.name)
+      .all()
+    )
+
+    staff_workload = []
+
+    for name, treks in workload:
+      staff_workload.append({
+        "staff": name,
+        "treks": treks
+      })
+
+    popular = (
+      db.session.query(
+        Trek.name,
+        func.count(Booking.id)
+      )
+      .outerjoin(Booking)
+      .group_by(Trek.name)
+      .order_by(func.count(Booking.id).desc())
+      .limit(10)
+      .all()
+    )
+    popular_treks = []
+
+    for trek, bookings in popular:
+      popular_treks.append({
+        "name": trek,
+        "bookings": bookings
+      })
+
+    recent = (
+      Booking.query
+      .order_by(Booking.created_at.desc())
+      .limit(10)
+      .all()
+    )
+
+    recent_bookings = []
+    for booking in recent:
+      recent_bookings.append({
+        "user": booking.user.name,
+        "trek": booking.trek.name,
+        "status": booking.status.value,
+        "date": booking.created_at.strftime("%d %b %Y")
+      })
+
+    return {
+      "cards":{
+        "users":total_users,
+        "staff":total_staff,
+        "treks":total_treks,
+        "bookings":total_bookings,
+        "open":open_treks,
+        "closed":closed_treks
+      },
+      "difficulty":difficulty,
+      "booking_status":booking_status,
+      "trek_status":trek_status,
+      "monthly_bookings":monthly_bookings,
+      "staff_workload":staff_workload,
+      "popular_treks":popular_treks,
+      "recent_bookings":recent_bookings
+    },200
+  
+class StaffDashboard(Resource):
+  def get(self):
+    treks = Trek.query.all()
+    assigned = len(treks)
+    open_treks = len(
+      [t for t in treks if t.status.value=="open"]
+    )
+    closed_treks = len(
+      [t for t in treks if t.status.value=="closed"]
+    )
+    trek_list = []
+    for trek in treks:
+      trek_list.append({
+        "id": trek.id,
+        "name": trek.name,
+        "difficulty": trek.difficulty.value,
+        "duration": trek.duration,
+        "slots": trek.slots,
+        "status": trek.status.value
+      })
+    return {
+      "cards":{
+        "assigned":assigned,
+        "open":open_treks,
+        "closed":closed_treks
+      },
+      "treks":trek_list
+    },200
