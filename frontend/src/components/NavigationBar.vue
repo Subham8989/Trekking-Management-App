@@ -132,6 +132,15 @@
               Booking History
             </RouterLink>
           </li>
+          <li class="nav-item" v-if="auth.role === 'staff'">
+            <RouterLink
+              class="nav-link"
+              active-class="active-link"
+              :to="{ name: 'manage-treks-for-staffs' }"
+            >
+              Manage Treks
+            </RouterLink>
+          </li>
         </ul>
 
         <div class="d-flex ms-auto mt-3 mt-lg-0" v-if="!auth.isAuthenticated">

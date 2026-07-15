@@ -12,7 +12,6 @@ import axios from 'axios';
         try {
           const res = await axios.get("http://localhost:5000/get-treks");
           this.treks = res.data;
-          console.log(res.data);
         } catch(error) {
           console.error(error);
         }
@@ -21,6 +20,21 @@ import axios from 'axios';
         const res = await axios.delete(`http://localhost:5000/delete-treks/${id}`);
         console.log(res.data.message);
         await this.loadTrek();
+      },
+      async editTrek(trek) {
+        this.$router.push({
+          name: "edit-treks-for-admins",
+          query: {
+            id: trek.id,
+            name: trek.name,
+            location: trek.location,
+            difficulty: trek.difficulty,
+            duration: trek.duration,
+            slots: trek.slots,
+            status: trek.status,
+            staff_username: trek.staff_username,
+          },
+        });
       }
     },
     async mounted() {
@@ -127,6 +141,7 @@ import axios from 'axios';
               </td>
               <td>{{ trek.staff_name }}</td>
               <td class="text-center">
+                <button class="btn btn-sm btn-primary me-2" @click="editTrek(trek)">Edit</button>
                 <button class="btn btn-sm btn-danger" @click="deleteTrek(trek.id)">
                   Delete
                 </button>

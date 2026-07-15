@@ -15,6 +15,10 @@ import AllUsersView from "@/views/AllUsersView.vue";
 import TrekBookingView from "@/views/TrekBookingView.vue";
 import BookingConfirmationView from "@/views/BookingConfirmationView.vue";
 import UserBookingHistoryView from "@/views/UserBookingHistoryView.vue";
+import ManageTreksForStaffs from "@/views/ManageTreksForStaffs.vue";
+import EditTreksForStaffs from "@/views/EditTreksForStaffs.vue";
+import TrekUsersView from "@/views/TrekUsersView.vue";
+import EditTreksForAdmins from "@/views/EditTreksForAdmins.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -132,6 +136,42 @@ const router = createRouter({
         requiresAuth: true,
         role: "user",
       },
+    },
+    {
+      path: "/manage-treks-for-staffs",
+      name: "manage-treks-for-staffs",
+      component: ManageTreksForStaffs,
+      meta: {
+        requiresAuth: true,
+        role: "staff",
+      },
+    },
+    {
+      path: "/edit-treks-for-staffs",
+      name: "edit-treks-for-staffs",
+      component: EditTreksForStaffs,
+      meta: {
+        requiresAuth: true,
+        role: "staff",
+      },
+    },
+    {
+      path: "/edit-treks-for-admins",
+      name: "edit-treks-for-admins",
+      component: EditTreksForAdmins,
+      meta: {
+        requiresAuth: true,
+        role: "admin",
+      },
+    },
+    {
+      path: "/trek-users",
+      name: "trek-users",
+      component: TrekUsersView,
+      meta: {
+        requiresAuth: true,
+        role: "staff"
+      }
     },
     {
       path: "/400",

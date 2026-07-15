@@ -1,4 +1,4 @@
-from .main import Register, Login, StaffRegistration, GetStaffs, CreateTrek, GetTreks, DeleteTreks, GetStaffCredentials, MakeStaffBlacklisted, MakeStaffWhitelisted, GetUserCredentials, MakeUserBlacklisted, MakeUserWhitelisted, BookTrek, GetTreksByUsername, GetBookingsByUsername, CancelBooking
+from .main import Register, Login, StaffRegistration, GetStaffs, CreateTrek, GetTreks, DeleteTreks, GetStaffCredentials, MakeStaffBlacklisted, MakeStaffWhitelisted, GetUserCredentials, MakeUserBlacklisted, MakeUserWhitelisted, BookTrek, GetTreksByUsername, GetBookingsByUsername, CancelBooking, GetTreksByStaffUsername, StaffEditTrek, CompleteTrek, GetUsersByTrek, AdminEditTrek
 from ..extensions import api
 
 def register_resources():
@@ -19,3 +19,8 @@ def register_resources():
   api.add_resource(GetTreksByUsername, "/get-treks-by-username/<string:username>")
   api.add_resource(GetBookingsByUsername, "/get-bookings-by-username/<string:username>")
   api.add_resource(CancelBooking, "/cancel-booking")
+  api.add_resource(GetTreksByStaffUsername, "/get-treks-by-staff-username/<string:username>")
+  api.add_resource(StaffEditTrek, "/staff-edit-trek/<string:id>")
+  api.add_resource(CompleteTrek, "/complete-trek/<string:id>")
+  api.add_resource(GetUsersByTrek, "/get-users-by-trek/<string:trek_id>")
+  api.add_resource(AdminEditTrek, "/admin-edit-trek/<string:id>")

@@ -271,3 +271,98 @@ class CancelBooking(Resource):
     db.session.commit()
 
     return { "message": "Booking successfully canceled!" }, 200
+  
+class GetTreksByStaffUsername(Resource):
+  def get(self, username: str):
+    staff = User.query.filter_by(username=username).first()
+    staff_treks = Trek.query.filter_by(staff_id=staff.id).all()
+    res = []
+    for trek in staff_treks:
+      res.append({
+        "trek_id": trek.id,
+        "staff_id": staff.id,
+        "name": trek.name,
+        "location": trek.location,
+        "difficulty": trek.difficulty.value,
+        "duration": trek.duration,
+        "slots": trek.slots,
+        "status": trek.status.value,
+        "bookings": len(trek.bookings)
+      })
+
+    return res, 200
+  
+class StaffEditTrek(Resource):
+  def put(self, id):
+    data = request.get_json()
+
+    trek = Trek.query.get(id)
+
+    trek.name = data["name"]
+    trek.duration = data["duration"]
+    trek.slots = data["slots"]
+    trek.status = TrekStatus(data["status"])
+
+    db.session.commit()
+
+    return {"message": "Trek updated successfully"}, 200
+  
+
+class CompleteTrek(Resource):
+  def put(self, id):
+    trek = Trek.query.get(id)
+
+    trek.status = TrekStatus.CLOSED
+    for booking in trek.bookings:
+      if booking.status == BookingStatus.BOOKED:
+        booking.status = BookingStatus.COMPLETED
+
+    db.session.commit()
+
+    return {
+      "message": "Trek marked as completed successfully."
+    }, 200
+  
+
+class GetUsersByTrek(Resource):
+  def get(self, trek_id):
+    trek = Trek.query.get(trek_id)
+
+    data = []
+
+    for booking in trek.bookings:
+      data.append({
+        "booking_id": booking.id,
+        "name": booking.user.name,
+        "username": booking.user.username,
+        "email": booking.user.email,
+        "status": booking.status.value,
+        "booked_on": booking.created_at.strftime("%d-%m-%Y")
+      })
+
+    return data, 200
+  
+
+class AdminEditTrek(Resource):
+  def put(self, id):
+    data = request.get_json()
+
+    trek = Trek.query.get_or_404(id)
+
+    staff = User.query.filter_by(
+        username=data["staff_username"]
+    ).first()
+
+    trek.name = data["name"]
+    trek.location = data["location"]
+    trek.difficulty = TrekDifficulty(data["difficulty"])
+    trek.duration = int(data["duration"])
+    trek.slots = int(data["slots"])
+    trek.status = TrekStatus(data["status"])
+    trek.staff_id = staff.id
+
+    db.session.commit()
+
+    return {
+        "message": "Trek updated successfully"
+    }, 200
